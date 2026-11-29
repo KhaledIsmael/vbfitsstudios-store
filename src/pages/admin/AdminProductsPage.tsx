@@ -15,6 +15,8 @@ import { ProductSizeChartEditor } from '../../components/admin/ProductSizeChartE
 import { DEFAULT_TSHIRT_SIZE_CHART } from '../../types/sizeChart';
 import { AdminInfoTooltip } from '../../components/admin/AdminInfoTooltip';
 import { exportProductsToExcel } from '../../lib/adminExport';
+import { normalizeCompareAtPrice, getDiscountPercent } from '../../lib/pricing';
+import { PriceDisplay } from '../../components/ui/PriceDisplay';
 import {
   Plus,
   Search,
@@ -49,6 +51,8 @@ export const AdminProductsPage: React.FC = () => {
   // Editor drawer state
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [saleEnabled, setSaleEnabled] = useState(false);
+  const [compareAtInput, setCompareAtInput] = useState('');
   const [activeEditorTab, setActiveEditorTab] = useState<'details' | 'variants' | 'images' | 'size_chart'>('details');
   const [isSaving, setIsSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<{ type: 'success' | 'error'; msg: string } | null>(null);
@@ -121,6 +125,8 @@ export const AdminProductsPage: React.FC = () => {
 
   // Open editor for brand new product
   const handleCreateNew = () => {
+    setSaleEnabled(false);
+    setCompareAtInput('');
     setEditingProduct({
       id: `new-${Date.now()}`,
       name: '',
@@ -173,6 +179,9 @@ export const AdminProductsPage: React.FC = () => {
   // Open editor to edit an existing product
   const handleEdit = (prod: AdminProduct) => {
     setEditingProduct(prod);
+    const existingCompare = normalizeCompareAtPrice(prod.price, prod.compare_at_price);
+    setSaleEnabled(Boolean(existingCompare));
+    setCompareAtInput(existingCompare ? String(existingCompare) : '');
     setFormData({
       ...prod,
       size_chart: prod.size_chart
@@ -258,6 +267,18 @@ export const AdminProductsPage: React.FC = () => {
       return;
     }
 
+    let compareAtToSave: number | null = null;
+    if (saleEnabled) {
+      compareAtToSave = normalizeCompareAtPrice(formData.price, Number(compareAtInput));
+      if (!compareAtToSave) {
+        setSaveFeedback({
+          type: 'error',
+          msg: 'السعر قبل الخصم يجب أن يكون رقماً أكبر من السعر الحالي، أو قم بإلغاء تفعيل الخصم.'
+        });
+        return;
+      }
+    }
+
     setIsSaving(true);
     setSaveFeedback(null);
 
@@ -276,6 +297,7 @@ export const AdminProductsPage: React.FC = () => {
       subtitle: formData.subtitle || '',
       description: formData.description || '',
       price: Number(formData.price),
+      compare_at_price: compareAtToSave,
       currency: 'EGP',
       category_id: formData.category_id,
       collection_tag: formData.collection_tag || 'all',
@@ -470,6 +492,11 @@ export const AdminProductsPage: React.FC = () => {
                       </td>
 
                       <td className="py-3.5 px-4 font-mono font-extrabold text-slate-900 text-sm">
+                        {normalizeCompareAtPrice(prod.price, prod.compare_at_price) && (
+                          <div className="text-[10px] text-slate-400 line-through font-bold leading-none mb-0.5">
+                            {Number(prod.compare_at_price).toLocaleString()}
+                          </div>
+                        )}
                         {prod.price.toLocaleString()} <span className="text-[10px] font-sans text-zinc-500 font-bold">ج.م</span>
                       </td>
 
@@ -699,7 +726,9 @@ export const AdminProductsPage: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-700 font-bold mb-1">السعر بالجنيه المصري (EGP) *</label>
+                      <label className="block text-slate-700 font-bold mb-1">
+                        {saleEnabled ? 'السعر الحالي بعد الخصم (EGP) *' : 'السعر بالجنيه المصري (EGP) *'}
+                      </label>
                       <input
                         type="number"
                         value={formData.price ?? 650}
@@ -723,6 +752,72 @@ export const AdminProductsPage: React.FC = () => {
                       </select>
                     </div>
                   </div>
+
+                  {/* Sale / discount display option */}
+                  <div className="border border-rose-200 bg-rose-50/50 rounded-lg p-3 space-y-2.5">
+                    <label className="flex items-center gap-2 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={saleEnabled}
+                        onChange={(e) => {
+                          setSaleEnabled(e.target.checked);
+                          if (e.target.checked && !compareAtInput) {
+                            setCompareAtInput(String(Math.round(Number(formData.price || 0) * 1.25)));
+                          }
+                        }}
+                        className="w-4 h-4 accent-zinc-900"
+                      />
+                      <span className="text-slate-800 font-bold">
+                        تفعيل الخصم: إظهار السعر القديم مشطوب بجانب السعر الحالي
+                      </span>
+                    </label>
+
+                    {saleEnabled && (
+                      <div className="space-y-2">
+                        <div>
+                          <label className="block text-slate-700 font-bold mb-1">
+                            السعر قبل الخصم (يظهر مشطوب) *
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={compareAtInput}
+                            onChange={(e) => setCompareAtInput(e.target.value)}
+                            placeholder="مثال: 990"
+                            className="w-full bg-white border border-slate-200 p-2.5 rounded-lg text-slate-900 text-xs font-mono font-bold focus:outline-none focus:border-zinc-900"
+                          />
+                          <p className="text-[10px] text-slate-500 mt-1">
+                            السعر الذي يدفعه العميل هو "السعر الحالي بعد الخصم" فقط. السعر القديم للعرض فقط ويجب أن يكون أكبر منه.
+                          </p>
+                        </div>
+
+                        {(() => {
+                          const compare = normalizeCompareAtPrice(formData.price, Number(compareAtInput));
+                          if (!compare) {
+                            return (
+                              <p className="text-[11px] text-red-600 font-bold">
+                                السعر قبل الخصم يجب أن يكون أكبر من السعر الحالي.
+                              </p>
+                            );
+                          }
+                          return (
+                            <div className="flex items-center gap-3 bg-white border border-slate-200 rounded-lg px-3 py-2">
+                              <span className="text-[10px] text-slate-500 font-bold">معاينة:</span>
+                              <PriceDisplay
+                                price={Number(formData.price)}
+                                compareAtPrice={compare}
+                                className="text-sm font-spec uppercase"
+                              />
+                              <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">
+                                -{getDiscountPercent(Number(formData.price), compare)}%
+                              </span>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
+
 
                   <div className="grid grid-cols-2 gap-3">
                     <div>

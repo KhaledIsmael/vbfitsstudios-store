@@ -26,7 +26,10 @@ export interface Product {
   slug?: string;
   name: string;
   subtitle?: string;
+  /** Current selling price — the amount actually charged. */
   price: number;
+  /** Optional original price shown struck-through (display only, must be > price). */
+  compareAtPrice?: number;
   currency: string;
   category: 'long-sleeve' | 'tops' | 'bottoms' | 'accessories';
   featured: boolean; // For landing page (displays exactly 2 products)

@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient';
 import { PRODUCTS, type Product, type MediaItem } from '../config/assets';
 import { publicRead, throwIfError } from './publicReadCache';
 import { reportDegraded, clearDegraded } from './outage';
+import { normalizeCompareAtPrice } from './pricing';
 
 export type { Product };
 
@@ -12,6 +13,8 @@ export interface SupabaseProductRow {
   subtitle?: string | null;
   description: string;
   price: number;
+  /** Optional original (pre-discount) price; display only. */
+  compare_at_price?: number | null;
   currency: string;
   featured: boolean;
   is_new_arrival: boolean;
@@ -122,6 +125,7 @@ function mapSupabaseToProduct(row: SupabaseProductRow): Product {
     name: row.name,
     subtitle: row.subtitle || undefined,
     price: Number(row.price),
+    compareAtPrice: normalizeCompareAtPrice(row.price, row.compare_at_price) ?? undefined,
     currency: row.currency === 'USD' || !row.currency ? 'EGP' : row.currency,
     category: (row.category?.slug as any) || 'long-sleeve',
     featured: Boolean(row.featured),
@@ -274,6 +278,12 @@ function applyCatalogOverrides(baseProducts: Product[], overrides: Record<string
 
     if (target) {
       if (override.price !== undefined) target.price = Number(override.price);
+      // Admin sale price: apply (or clear with null) whenever the override carries the field.
+      if (override.compare_at_price !== undefined) {
+        target.compareAtPrice = normalizeCompareAtPrice(target.price, override.compare_at_price) ?? undefined;
+      } else if (target.compareAtPrice !== undefined) {
+        target.compareAtPrice = normalizeCompareAtPrice(target.price, target.compareAtPrice) ?? undefined;
+      }
       if (override.name) target.name = override.name;
       if (override.subtitle !== undefined) target.subtitle = override.subtitle || undefined;
       if (override.description !== undefined) target.description = override.description;
@@ -311,6 +321,7 @@ function applyCatalogOverrides(baseProducts: Product[], overrides: Record<string
         name: override.name,
         subtitle: override.subtitle || undefined,
         price: Number(override.price),
+        compareAtPrice: normalizeCompareAtPrice(override.price, override.compare_at_price) ?? undefined,
         currency: override.currency || 'EGP',
         category: (override.category?.slug as any) || 'long-sleeve',
         featured: Boolean(override.featured),

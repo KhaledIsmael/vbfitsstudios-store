@@ -4,6 +4,7 @@ import { Product } from '../../config/assets';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { ProductImage } from './ProductImage';
+import { PriceDisplay } from './PriceDisplay';
 
 interface ProductCardProps {
   product: Product;
@@ -349,7 +350,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </h3>
 
         <p className="font-spec font-normal text-[12px] sm:text-[13px] uppercase text-spec-muted tracking-spec whitespace-nowrap overflow-visible min-w-0">
-          {product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP
+          <PriceDisplay price={product.price} compareAtPrice={product.compareAtPrice} />
         </p>
       </div>
     </Link>

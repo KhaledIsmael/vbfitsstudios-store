@@ -3,6 +3,7 @@ import { PRODUCTS, type Product } from '../config/assets';
 import { DEFAULT_TSHIRT_SIZE_CHART, type ProductSizeChart } from '../types/sizeChart';
 import { optimizeImageVariantsForUpload, LEGACY_STORAGE_BUCKET } from './image';
 import { invalidatePublicReads } from './publicReadCache';
+import { normalizeCompareAtPrice } from './pricing';
 
 const LOCAL_STORAGE_CATALOG_KEY = 'vbfits_catalog_overrides';
 
@@ -35,6 +36,8 @@ export interface AdminProduct {
   subtitle?: string | null;
   description: string;
   price: number;
+  /** Optional original price shown struck-through on the storefront (must be > price). */
+  compare_at_price?: number | null;
   currency: string;
   category_id?: string | null;
   category?: { id: string; name: string; slug: string } | null;
@@ -136,6 +139,7 @@ export async function fetchAdminProducts(): Promise<AdminProduct[]> {
         subtitle: row.subtitle,
         description: row.description || '',
         price: Number(row.price || 0),
+        compare_at_price: normalizeCompareAtPrice(row.price, row.compare_at_price),
         currency: row.currency || 'EGP',
         category_id: row.category_id,
         category: row.category,
@@ -479,6 +483,9 @@ async function saveAdminProductImpl(
     const effectiveSlug = productData.slug || (productData.name ? productData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : `prod-${Date.now()}`);
     const safeCategoryId = isValidUUID(productData.category_id) ? productData.category_id : null;
 
+    // Sale price is only kept when strictly greater than the current price.
+    const compareAtPrice = normalizeCompareAtPrice(productData.price, productData.compare_at_price);
+
     // Core DB payload (without id for INSERT, with id for UPDATE)
     const dbPayload: Record<string, any> = {
       name: productData.name || '',
@@ -555,6 +562,24 @@ async function saveAdminProductImpl(
     // Use DB-assigned UUID if we got one, otherwise use provided/generated id
     const finalId = effectiveId || productData.id || `vb-prod-${Date.now()}`;
 
+    // ── Sale price: best-effort write to the optional `compare_at_price` column ──
+    // Kept OUT of the core payload so saving a product never breaks if the column
+    // migration has not been applied yet. The value is also carried by the catalog
+    // override below, which is what the storefront reads either way.
+    if (isValidUUID(finalId)) {
+      try {
+        const { error: compareErr } = await client
+          .from('products')
+          .update({ compare_at_price: compareAtPrice })
+          .eq('id', finalId);
+        if (compareErr) {
+          console.warn('[saveAdminProduct] compare_at_price column notice:', compareErr.message);
+        }
+      } catch (compareEx: any) {
+        console.warn('[saveAdminProduct] compare_at_price exception:', compareEx.message);
+      }
+    }
+
     // ── Save variants to product_variants table ──
     if (isValidUUID(finalId) && variants.length > 0) {
       try {
@@ -623,6 +648,7 @@ async function saveAdminProductImpl(
       subtitle: productData.subtitle || null,
       description: productData.description || '',
       price: Number(productData.price ?? 0),
+      compare_at_price: compareAtPrice,
       currency: productData.currency || 'EGP',
       category_id: productData.category_id || null,
       category: productData.category || null,

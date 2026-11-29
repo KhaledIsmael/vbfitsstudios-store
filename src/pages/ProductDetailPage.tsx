@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { ProductCard } from '../components/ui/ProductCard';
 import { ProductGallery } from '../components/ui/ProductGallery';
 import { ProductImage } from '../components/ui/ProductImage';
+import { PriceDisplay } from '../components/ui/PriceDisplay';
 import { DeliveryChecker } from '../components/ui/DeliveryChecker';
 import { RestockModal } from '../components/ui/RestockModal';
 import { ProductSizeChartModal } from '../components/ui/ProductSizeChartModal';
@@ -189,7 +190,7 @@ const StickyATCBar: React.FC<{
 
       {/* Price */}
       <span className="text-xs sm:text-sm font-medium text-[#111111] flex-shrink-0 whitespace-nowrap overflow-visible">
-        {(product.price * quantity).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP
+        <PriceDisplay price={product.price} compareAtPrice={product.compareAtPrice} multiplier={quantity} />
       </span>
 
       {/* CTA */}
@@ -439,7 +440,7 @@ export const ProductDetailPage: React.FC = () => {
               </h1>
               <div className="pt-1 flex items-baseline gap-3">
                 <span className="text-base font-spec font-normal text-[#2D2D2D] tracking-spec whitespace-nowrap overflow-visible">
-                  {product.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP
+                  <PriceDisplay price={product.price} compareAtPrice={product.compareAtPrice} />
                 </span>
               </div>
             </div>

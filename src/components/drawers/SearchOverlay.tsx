@@ -325,8 +325,16 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({ isOpen, onClose })
                         {product.color}
                       </p>
                       <p className="text-xs font-semibold text-black mt-2 font-mono">
-                        {product.currency}
-                        {product.price.toFixed(2)}
+                        {product.compareAtPrice && product.compareAtPrice > product.price && (
+                          <s className="mr-1.5 font-normal opacity-70">
+                            {product.currency}
+                            {product.compareAtPrice.toFixed(2)}
+                          </s>
+                        )}
+                        <span className={product.compareAtPrice && product.compareAtPrice > product.price ? 'text-[#B85C5C]' : ''}>
+                          {product.currency}
+                          {product.price.toFixed(2)}
+                        </span>
                       </p>
                     </div>
                   ))}
