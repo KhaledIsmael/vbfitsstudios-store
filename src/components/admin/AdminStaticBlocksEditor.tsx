@@ -39,7 +39,6 @@ export const AdminStaticBlocksEditor: React.FC = () => {
     setSaving(`save-${field}`);
     const normalizedSettings: SiteSettings = {
       ...settings,
-      social_whatsapp_url: formatSocialUrl('whatsapp', settings.social_whatsapp_url),
       social_instagram_url: formatSocialUrl('instagram', settings.social_instagram_url),
       social_tiktok_url: formatSocialUrl('tiktok', settings.social_tiktok_url),
       credits_developer_url: settings.credits_developer_url ? formatSocialUrl('url', settings.credits_developer_url) : '',
@@ -167,23 +166,7 @@ export const AdminStaticBlocksEditor: React.FC = () => {
           </button>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase flex items-center gap-1"><LinkIcon className="w-3 h-3"/> WhatsApp URL / Phone</label>
-            <input 
-              type="text" 
-              value={settings.social_whatsapp_url || ''} 
-              onChange={e => setSettings(prev => ({ ...prev, social_whatsapp_url: e.target.value }))}
-              onBlur={() => setSettings(prev => ({ ...prev, social_whatsapp_url: formatSocialUrl('whatsapp', prev.social_whatsapp_url) }))}
-              placeholder="e.g. 01021368544 or https://wa.me/..."
-              className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-xs focus:ring-zinc-900 focus:border-zinc-900" 
-            />
-            {settings.social_whatsapp_url && (
-              <span className="text-[10px] text-emerald-600 block mt-1 truncate font-mono">
-                ✓ {formatSocialUrl('whatsapp', settings.social_whatsapp_url)}
-              </span>
-            )}
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase flex items-center gap-1"><LinkIcon className="w-3 h-3"/> Instagram URL / Username</label>
             <input 

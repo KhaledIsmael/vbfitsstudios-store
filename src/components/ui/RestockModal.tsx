@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, MessageCircle, Check, X, Bell, Loader2 } from 'lucide-react';
-import { submitRestockSignup, type ContactType, isRestockSubscribed } from '../../lib/restock';
+import { Mail, Check, X, Bell, Loader2 } from 'lucide-react';
+import { submitRestockSignup, isRestockSubscribed } from '../../lib/restock';
 
 interface RestockModalProps {
   isOpen: boolean;
@@ -21,7 +21,6 @@ export const RestockModal: React.FC<RestockModalProps> = ({
   selectedSize,
   productVariantId,
 }) => {
-  const [channel, setChannel] = useState<ContactType>('email');
   const [contact, setContact] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -67,7 +66,7 @@ export const RestockModal: React.FC<RestockModalProps> = ({
       size: selectedSize,
       productVariantId,
       contact,
-      contactType: channel,
+      contactType: 'email',
     });
 
     setLoading(false);
@@ -140,61 +139,23 @@ export const RestockModal: React.FC<RestockModalProps> = ({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Channel Switcher */}
-            <div>
-              <span className="text-[10px] uppercase tracking-widest text-[#888888] block mb-2">
-                Notification Channel
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => { setChannel('email'); setErrorMsg(null); }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-xs uppercase tracking-wider font-mono border transition-all ${
-                    channel === 'email'
-                      ? 'border-black bg-black text-white font-medium shadow-sm'
-                      : 'border-[#EAEAEA] bg-[#FAFAFA] text-[#666666] hover:border-[#CCCCCC]'
-                  }`}
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  <span>Email</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { setChannel('whatsapp'); setErrorMsg(null); }}
-                  className={`flex items-center justify-center gap-2 py-2.5 px-3 text-xs uppercase tracking-wider font-mono border transition-all ${
-                    channel === 'whatsapp'
-                      ? 'border-black bg-black text-white font-medium shadow-sm'
-                      : 'border-[#EAEAEA] bg-[#FAFAFA] text-[#666666] hover:border-[#CCCCCC]'
-                  }`}
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
-                  <span>WhatsApp</span>
-                </button>
-              </div>
-            </div>
-
             {/* Input Field */}
             <div className="space-y-1.5">
-              <label htmlFor="restock-contact-input" className="text-[10px] uppercase tracking-widest text-[#888888] block">
-                {channel === 'email' ? 'Your Email Address' : 'Your WhatsApp Number'}
+              <label htmlFor="restock-contact-input" className="text-[10px] uppercase tracking-widest text-[#888888] flex items-center gap-1.5">
+                <Mail className="w-3.5 h-3.5" />
+                <span>Your Email Address</span>
               </label>
               <input
                 id="restock-contact-input"
-                type={channel === 'email' ? 'email' : 'tel'}
+                type="email"
                 required
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                placeholder={
-                  channel === 'email'
-                    ? 'client@luxuryatelier.com'
-                    : '+20 100 000 0000 or WhatsApp number'
-                }
+                placeholder="client@luxuryatelier.com"
                 className="w-full border border-[#D5D5D5] focus:border-black px-3.5 py-3 text-xs text-black placeholder-[#AAAAAA] focus:outline-none transition-colors bg-white font-mono"
               />
               <p className="text-[10px] text-[#888888] leading-tight">
-                {channel === 'email'
-                  ? 'We will dispatch an automated alert the moment this size is restocked.'
-                  : 'Include country code (e.g. +20 for Egypt) for WhatsApp direct notification.'}
+                We will dispatch an automated alert the moment this size is restocked.
               </p>
             </div>
 

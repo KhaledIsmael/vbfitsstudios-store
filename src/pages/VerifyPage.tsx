@@ -373,7 +373,7 @@ export const VerifyPage: React.FC = () => {
               Serial Not Found in Archival Registry
             </h3>
             <p className="text-xs text-red-700 leading-relaxed font-sans">
-              We could not locate serial number "{inputCode}" in the active Porto Atelier ledger. Please verify the code printed on your interior neck label or contact our client concierge on WhatsApp.
+              We could not locate serial number "{inputCode}" in the active Porto Atelier ledger. Please verify the code printed on your interior neck label or contact our client concierge via our Contact Us page.
             </p>
           </div>
         )}

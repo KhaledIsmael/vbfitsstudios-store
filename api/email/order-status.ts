@@ -220,7 +220,7 @@ function buildStatusHtml(params: {
                 © 2026 VB FITS STUDIOS. ALL RIGHTS RESERVED.
               </p>
               <p style="margin:6px 0 0;font-size:10px;color:#CCCCCC;">
-                Questions? Reply to this email or contact us via WhatsApp.
+                Questions? Reply to this email or reach us through our Contact Us page.
               </p>
             </td>
           </tr>

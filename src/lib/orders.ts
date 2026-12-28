@@ -462,7 +462,7 @@ export async function createOrder({
     }
 
     // Redundant, human-readable copy of the ordered items on the order itself.
-    // The admin dashboard / WhatsApp message fall back to this if order_items is ever empty.
+    // The admin dashboard falls back to this if order_items is ever empty.
     finalAddress = {
       ...(finalAddress && typeof finalAddress === 'object' ? finalAddress : {}),
       items_snapshot: items.map((it) => ({

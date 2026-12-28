@@ -6,8 +6,8 @@ import {
   type SiteSettings,
   type TimeRemaining
 } from '../../lib/siteSettings';
-import { submitLaunchWaitlist, isLaunchWaitlistSubscribed, type WaitlistContactType } from '../../lib/waitlist';
-import { Sparkles, Bell, X, Check, Mail, MessageSquare, ArrowRight } from 'lucide-react';
+import { submitLaunchWaitlist, isLaunchWaitlistSubscribed } from '../../lib/waitlist';
+import { Sparkles, Bell, X, Check, Mail, ArrowRight } from 'lucide-react';
 
 interface LaunchCountdownStripProps {
   settings?: SiteSettings;
@@ -38,7 +38,6 @@ export const LaunchCountdownStrip: React.FC<LaunchCountdownStripProps> = ({ sett
     calculateCountdown(currentSettings.launch_at)
   );
   const [modalOpen, setModalOpen] = useState(false);
-  const [contactType, setContactType] = useState<WaitlistContactType>('email');
   const [contact, setContact] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<boolean>(() => isLaunchWaitlistSubscribed());
@@ -68,7 +67,7 @@ export const LaunchCountdownStrip: React.FC<LaunchCountdownStripProps> = ({ sett
     try {
       const res = await submitLaunchWaitlist({
         contact: contact.trim(),
-        contactType,
+        contactType: 'email',
         source: 'countdown_strip'
       });
       if (res.success) {
@@ -178,7 +177,7 @@ export const LaunchCountdownStrip: React.FC<LaunchCountdownStripProps> = ({ sett
               Atelier Vault Access
             </h3>
             <p className="text-xs text-white/70 mb-6 font-sans">
-              Enter your email or WhatsApp number to receive immediate private access when the drop goes live.
+              Enter your email address to receive immediate private access when the drop goes live.
             </p>
 
             {submitted ? (
@@ -198,51 +197,15 @@ export const LaunchCountdownStrip: React.FC<LaunchCountdownStripProps> = ({ sett
               </div>
             ) : (
               <form onSubmit={handleSubmitModal} className="space-y-4">
-                {/* Contact Type Toggle */}
-                <div className="flex items-center bg-black/60 border border-white/15 p-0.5 rounded-none font-mono text-[10px] uppercase">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setContactType('email');
-                      setFeedback(null);
-                    }}
-                    className={`flex-1 py-1.5 transition-all ${
-                      contactType === 'email'
-                        ? 'bg-white text-black font-bold'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    Email
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setContactType('whatsapp');
-                      setFeedback(null);
-                    }}
-                    className={`flex-1 py-1.5 transition-all ${
-                      contactType === 'whatsapp'
-                        ? 'bg-white text-black font-bold'
-                        : 'text-white/60 hover:text-white'
-                    }`}
-                  >
-                    WhatsApp
-                  </button>
-                </div>
-
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-white/40">
-                    {contactType === 'email' ? <Mail className="w-4 h-4" /> : <MessageSquare className="w-4 h-4 text-emerald-400" />}
+                    <Mail className="w-4 h-4" />
                   </div>
                   <input
-                    type={contactType === 'email' ? 'email' : 'tel'}
+                    type="email"
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
-                    placeholder={
-                      contactType === 'email'
-                        ? 'Enter your email'
-                        : 'WhatsApp (+20 100 000 0000)'
-                    }
+                    placeholder="Enter your email"
                     required
                     className="w-full bg-black/70 border border-white/20 pl-9 pr-4 py-2.5 text-xs text-white placeholder-white/30 focus:outline-none focus:border-white font-mono"
                   />

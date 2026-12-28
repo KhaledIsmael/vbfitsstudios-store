@@ -85,10 +85,6 @@ export const BRAND_CONFIG = {
     cart: "/assets/icons/cart.svg",
     menu: "/assets/icons/menu.svg",
     close: "/assets/icons/close.svg"
-  },
-  whatsapp: {
-    phoneNumber: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHATSAPP_NUMBER) || "201000000000",
-    defaultGreeting: "Hello VB FITS STUDIOS! I have an inquiry regarding your collection."
   }
 };
 
@@ -279,7 +275,6 @@ export const FOOTER_DATA = {
     { name: "Legal Notice", path: "/policies/legal" }
   ],
   socials: [
-    { name: "WhatsApp", url: "https://whatsapp.com" },
     { name: "Instagram", url: "https://instagram.com" },
     { name: "TikTok", url: "https://tiktok.com" }
   ]

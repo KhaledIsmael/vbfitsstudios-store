@@ -97,7 +97,7 @@ export const LaunchCountdownGate: React.FC<LaunchCountdownGateProps> = ({
     if (!contact.trim()) {
       setFeedback({
         success: false,
-        msg: contactType === 'email' ? 'Please enter a valid email address.' : 'Please enter your WhatsApp phone number.'
+        msg: 'Please enter a valid email address.'
       });
       return;
     }

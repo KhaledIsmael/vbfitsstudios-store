@@ -36,15 +36,12 @@ export async function sendTelegramOrderAlert(order: TelegramOrderPayload): Promi
       )
       .join('\n');
 
-    const cleanPhone = order.customerPhone.replace(/[^0-9]/g, '');
-    const waLink = cleanPhone ? `https://wa.me/${cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone}` : '';
-
     const message = `
 🛍️ <b>أوردر جديد في VB FITS STUDIOS!</b>
 ━━━━━━━━━━━━━━━━━━━━
 📌 <b>رقم الطلب:</b> #${order.orderNumber}
 👤 <b>العميل:</b> ${order.customerName}
-📞 <b>الموبايل:</b> ${order.customerPhone} ${waLink ? `(<a href="${waLink}">محادثة واتساب</a>)` : ''}
+📞 <b>الموبايل:</b> ${order.customerPhone}
 📍 <b>المحافظة / العنوان:</b> ${order.governorate || ''} - ${order.city || ''} (${order.address || ''})
 💳 <b>طريقة الدفع:</b> ${order.paymentMethod || 'الدفع عند الاستلام (COD)'}
 ━━━━━━━━━━━━━━━━━━━━

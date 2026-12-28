@@ -10,7 +10,6 @@ import {
 import { PackingSlipModal } from '../../components/admin/PackingSlipModal';
 import { AdminInfoTooltip } from '../../components/admin/AdminInfoTooltip';
 import { exportOrdersToExcel, printOrderInvoice } from '../../lib/adminExport';
-import { generateWhatsAppOrderLink } from '../../lib/adminIntegrations';
 import {
   Search,
   ShoppingBag,
@@ -28,7 +27,6 @@ import {
   Phone,
   Mail,
   RefreshCw,
-  MessageCircle,
   Eye,
   AlertCircle,
   Download,
@@ -345,7 +343,7 @@ export const AdminOrdersPage: React.FC = () => {
             </h1>
             <AdminInfoTooltip
               title="صفحة إدارة الطلبات"
-              description="هنا تجد جميع الأوردرات التي تمت على الموقع. يمكنك متابعة حالة كل طلب، تأكيد العنوان مع العميل عبر الواتساب، وتحديث حالة الشحن ليتابعها العميل مباشرة في حسابه."
+              description="هنا تجد جميع الأوردرات التي تمت على الموقع. يمكنك متابعة حالة كل طلب، مراجعة بيانات العميل والعنوان، وتحديث حالة الشحن ليتابعها العميل مباشرة في حسابه."
               impact="أي تغيير في حالة الطلب يظهر فوراً للعميل في صفحة تتبع الأوردر."
             />
           </div>
@@ -551,7 +549,6 @@ export const AdminOrdersPage: React.FC = () => {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredOrders.map((order) => {
-                  const waLink = generateWhatsAppOrderLink(order);
                   return (
                     <tr
                       key={order.id}
@@ -571,19 +568,6 @@ export const AdminOrdersPage: React.FC = () => {
                           <span className="text-[11px] text-slate-500 font-mono" dir="ltr">
                             {order.customer_phone || order.customer_email || 'غير مسجل'}
                           </span>
-                          {waLink && (
-                            <a
-                              href={waLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              title="تواصل وتأكيد الأوردر عبر واتساب"
-                              className="text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-1.5 py-0.5 rounded text-[10px] inline-flex items-center gap-1 font-bold"
-                            >
-                              <MessageCircle className="w-3 h-3" />
-                              <span>واتساب</span>
-                            </a>
-                          )}
                         </div>
                       </td>
 
@@ -811,17 +795,6 @@ export const AdminOrdersPage: React.FC = () => {
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                   <h4 className="text-xs font-bold text-slate-900 pb-2 border-b border-slate-200 flex items-center justify-between">
                     <span>بيانات العميل والعنوان</span>
-                    {generateWhatsAppOrderLink(selectedOrder) && (
-                      <a
-                        href={generateWhatsAppOrderLink(selectedOrder)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-emerald-700 bg-emerald-100/80 hover:bg-emerald-200 border border-emerald-200 px-2.5 py-1 rounded-md font-bold transition-all"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>فتح محادثة واتساب</span>
-                      </a>
-                    )}
                   </h4>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">

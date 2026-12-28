@@ -17,7 +17,6 @@ export interface SiteSettings {
   editorial_media_type?: 'image' | 'video' | 'gif';
   social_proof_media_url?: string;
   social_proof_media_type?: 'image' | 'video' | 'gif';
-  social_whatsapp_url?: string;
   social_instagram_url?: string;
   social_tiktok_url?: string;
   credits_developer_name?: string;
@@ -57,7 +56,6 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   editorial_media_type: 'image',
   social_proof_media_url: '',
   social_proof_media_type: 'image',
-  social_whatsapp_url: 'https://wa.me/201021368544',
   social_instagram_url: 'https://www.instagram.com/vbfitsstudios',
   social_tiktok_url: 'https://www.tiktok.com/@vbfitsstudios',
   credits_developer_name: 'Khaled Ismail',
@@ -70,12 +68,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
  * Normalizes and formats social media & external URLs to guarantee valid HTTPS absolute links.
  * Prevents broken relative redirects like https://vbfitsstudios.com/@vbfitsstudios or https://vbfitsstudios.com/instagram.com/...
  */
-export function formatSocialUrl(type: 'instagram' | 'tiktok' | 'whatsapp' | 'url', rawUrl?: string): string {
+export function formatSocialUrl(type: 'instagram' | 'tiktok' | 'url', rawUrl?: string): string {
   if (!rawUrl || typeof rawUrl !== 'string') {
     switch (type) {
       case 'instagram': return DEFAULT_SITE_SETTINGS.social_instagram_url!;
       case 'tiktok': return DEFAULT_SITE_SETTINGS.social_tiktok_url!;
-      case 'whatsapp': return DEFAULT_SITE_SETTINGS.social_whatsapp_url!;
       default: return '#';
     }
   }
@@ -85,33 +82,11 @@ export function formatSocialUrl(type: 'instagram' | 'tiktok' | 'whatsapp' | 'url
     switch (type) {
       case 'instagram': return DEFAULT_SITE_SETTINGS.social_instagram_url!;
       case 'tiktok': return DEFAULT_SITE_SETTINGS.social_tiktok_url!;
-      case 'whatsapp': return DEFAULT_SITE_SETTINGS.social_whatsapp_url!;
       default: return '#';
     }
   }
 
-  // 1. WhatsApp
-  if (type === 'whatsapp') {
-    if (cleaned.startsWith('https://wa.me/') || cleaned.startsWith('http://wa.me/')) {
-      return cleaned.replace(/^http:\/\//, 'https://');
-    }
-    if (cleaned.includes('wa.me/')) {
-      const parts = cleaned.split('wa.me/');
-      const digits = (parts[1] || '').replace(/[^\d]/g, '');
-      return `https://wa.me/${digits || '201021368544'}`;
-    }
-    // Extract raw digits
-    let digits = cleaned.replace(/[^\d]/g, '');
-    // If starts with Egyptian local mobile '01...', convert to international '+201...'
-    if (digits.startsWith('01') && digits.length === 11) {
-      digits = '2' + digits; // 201xxxxxxxxx
-    } else if (digits.startsWith('1') && digits.length === 10) {
-      digits = '20' + digits;
-    }
-    return `https://wa.me/${digits || '201021368544'}`;
-  }
-
-  // 2. Instagram
+  // 1. Instagram
   if (type === 'instagram') {
     cleaned = cleaned.replace(/^@/, '');
     if (/^https?:\/\/(www\.)?instagram\.com\//i.test(cleaned)) {
@@ -293,7 +268,6 @@ function mergeSiteSettingsRow(data: any): SiteSettings {
     countdown_strip_text: data.countdown_strip_text || DEFAULT_SITE_SETTINGS.countdown_strip_text,
     launch_image_url: data.launch_image_url || DEFAULT_SITE_SETTINGS.launch_image_url,
     social_instagram_url: formatSocialUrl('instagram', data.social_instagram_url),
-    social_whatsapp_url: formatSocialUrl('whatsapp', data.social_whatsapp_url),
     social_tiktok_url: formatSocialUrl('tiktok', data.social_tiktok_url),
     editorial_media_url: data.editorial_media_url || DEFAULT_SITE_SETTINGS.editorial_media_url,
     editorial_media_type: data.editorial_media_type || DEFAULT_SITE_SETTINGS.editorial_media_type,
@@ -414,7 +388,6 @@ async function updateSiteSettingsImpl(
     teaser_subtext: subtext,
     teaser_text: teaserCombined,
     launch_image_url: settings.launch_image_url !== undefined ? settings.launch_image_url : current.launch_image_url,
-    social_whatsapp_url: formatSocialUrl('whatsapp', settings.social_whatsapp_url !== undefined ? settings.social_whatsapp_url : current.social_whatsapp_url),
     social_instagram_url: formatSocialUrl('instagram', settings.social_instagram_url !== undefined ? settings.social_instagram_url : current.social_instagram_url),
     social_tiktok_url: formatSocialUrl('tiktok', settings.social_tiktok_url !== undefined ? settings.social_tiktok_url : current.social_tiktok_url),
     credits_developer_url: settings.credits_developer_url !== undefined ? (settings.credits_developer_url ? formatSocialUrl('url', settings.credits_developer_url) : '') : current.credits_developer_url,
@@ -444,7 +417,6 @@ async function updateSiteSettingsImpl(
         countdown_strip_text: updated.countdown_strip_text,
         launch_image_url: updated.launch_image_url,
         social_instagram_url: updated.social_instagram_url,
-        social_whatsapp_url: updated.social_whatsapp_url,
         social_tiktok_url: updated.social_tiktok_url,
         editorial_media_url: updated.editorial_media_url,
         editorial_media_type: updated.editorial_media_type,

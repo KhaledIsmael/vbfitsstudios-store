@@ -143,7 +143,7 @@ export const MenuDrawer: React.FC<MenuDrawerProps> = ({ isOpen, onClose }) => {
             ))}
           </nav>
 
-          {/* Bottom Area: Socials (WhatsApp, Instagram, TikTok) & Watermark */}
+          {/* Bottom Area: Socials (Instagram, TikTok) & Watermark */}
           <div className="border-t border-[#EAEAEA] pt-8 space-y-6">
             <div>
               <p className="text-[10px] font-sans font-bold uppercase tracking-spec text-[#111111] mb-3">

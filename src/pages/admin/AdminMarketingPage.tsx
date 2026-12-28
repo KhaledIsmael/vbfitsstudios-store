@@ -360,7 +360,7 @@ export const AdminMarketingPage: React.FC = () => {
             />
           </div>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            أنشئ بروموكود لزبائنك، عدل الشريط الإعلاني المباشر، وفعّل إشعارات تيليجرام وواتساب المجانية.
+            أنشئ بروموكود لزبائنك، عدل الشريط الإعلاني المباشر، وفعّل إشعارات تيليجرام المجانية.
           </p>
         </div>
 
@@ -1120,7 +1120,6 @@ export const AdminMarketingPage: React.FC = () => {
                   <span>Notify Me Form</span>
                   <div className="flex gap-1">
                     <span className="px-1.5 py-0.5 bg-white text-black font-bold">Email</span>
-                    <span className="px-1.5 py-0.5 text-white/40">WhatsApp</span>
                   </div>
                 </div>
                 <div className="flex gap-2">
